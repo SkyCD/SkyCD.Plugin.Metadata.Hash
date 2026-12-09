@@ -28,8 +28,8 @@ public static class HashSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Ed2k, MediaMetadataType.Text),
-        new MediaMetadataField(Tth, MediaMetadataType.Text),
-        new MediaMetadataField(Sha256, MediaMetadataType.Text)
+        new MediaMetadataField(Ed2k),
+        new MediaMetadataField(Tth),
+        new MediaMetadataField(Sha256)
     ]);
 }
