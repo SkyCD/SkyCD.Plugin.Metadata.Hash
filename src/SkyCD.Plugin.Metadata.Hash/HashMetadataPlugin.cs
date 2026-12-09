@@ -15,21 +15,12 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     public MediaDescriptor Descriptor => new(
         HashSchema.Extensions,
@@ -38,25 +29,24 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
         Priority: 0,
         IsOptIn: true);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
+        cancellationToken.ThrowIfCancellationRequested();
+        var source = input.Stream;
+        var length = properties.TryGetValue("Length", out var value) && value is long known && known >= 0
+            ? known
+            : source.CanSeek ? source.Length : -1;
+        if (length < 0)
+            return MetadataGatheringResult.Skip(SourceId);
 
-        var hashes = await HashCalculator.ComputeAsync(source, item.Length, progress, cancellationToken)
+        var hashes = await HashCalculator.ComputeAsync(source, length, input.Progress, cancellationToken)
             .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(1));
+        input.Progress?.Report(new MediaProgress(1));
 
-        var values = new List<MediaMetadataValue>(3)
-        {
-            new(HashSchema.Ed2k, MediaMetadataType.Text, Text: hashes.Ed2k),
-            new(HashSchema.Tth, MediaMetadataType.Text, Text: hashes.Tth),
-            new(HashSchema.Sha256, MediaMetadataType.Text, Text: hashes.Sha256)
-        };
-        return new MediaExtractionResult(values);
+        properties[HashSchema.Ed2k] = hashes.Ed2k;
+        properties[HashSchema.Tth] = hashes.Tth;
+        properties[HashSchema.Sha256] = hashes.Sha256;
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

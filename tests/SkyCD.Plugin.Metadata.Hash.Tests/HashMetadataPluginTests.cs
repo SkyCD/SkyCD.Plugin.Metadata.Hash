@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -30,8 +32,7 @@ public class HashMetadataPluginTests
     [Fact]
     public async Task EmptyFile_ProducesIndependentKnownValues()
     {
-        var result = await ExtractAsync([]);
-        var values = result.ToDictionary(value => value.Key, value => value.Text);
+        var values = await ExtractAsync([]);
 
         // MD4 of the empty message and SHA-256 of the empty message, independently published vectors.
         Assert.Equal("31d6cfe0d16ae931b73c59d7e0c089c0", values[HashSchema.Ed2k]);
@@ -44,7 +45,7 @@ public class HashMetadataPluginTests
     public async Task SmallFile_MatchesPublishedMd4AndSha256Vectors()
     {
         var data = Encoding.ASCII.GetBytes("abc");
-        var values = (await ExtractAsync(data)).ToDictionary(value => value.Key, value => value.Text);
+        var values = await ExtractAsync(data);
 
         // RFC 1320 MD4 test vector and the standard SHA-256 "abc" vector.
         Assert.Equal("a448017aaf21d8525fc10ae87aa6729d", values[HashSchema.Ed2k]);
@@ -64,7 +65,7 @@ public class HashMetadataPluginTests
     public async Task TigerTreeBoundaries_MatchReference(int length)
     {
         var data = Pattern(length);
-        var values = (await ExtractAsync(data)).ToDictionary(value => value.Key, value => value.Text);
+        var values = await ExtractAsync(data);
 
         Assert.Equal(HashReference.Tth(data), values[HashSchema.Tth]);
         Assert.Equal(HashReference.Ed2k(data), values[HashSchema.Ed2k]);
@@ -80,7 +81,7 @@ public class HashMetadataPluginTests
     public async Task Ed2kChunkBoundaries_MatchReference(int length)
     {
         var data = Pattern(length);
-        var values = (await ExtractAsync(data)).ToDictionary(value => value.Key, value => value.Text);
+        var values = await ExtractAsync(data);
 
         Assert.Equal(HashReference.Ed2k(data), values[HashSchema.Ed2k]);
         Assert.Equal(HashReference.Tth(data), values[HashSchema.Tth]);
@@ -96,12 +97,10 @@ public class HashMetadataPluginTests
     public async Task LargeFile_IsStreamedInBoundedChunks()
     {
         var data = Pattern(11 * 1024 * 1024 + 17);
-        var source = new TestMediaSource(data, maxReadBytes: 64 * 1024);
+        using var source = new TestHashStream(data, maxReadBytes: 64 * 1024);
         var progress = new RecordingProgress();
 
-        var result = await plugin.ExtractAsync(
-            new MediaItem(".bin", null, data.Length), source, progress, CancellationToken.None);
-        var values = result.Values.ToDictionary(value => value.Key, value => value.Text);
+        var values = await GatherAsync(source, data.Length, progress, CancellationToken.None);
 
         Assert.True(source.ReadCount > 20);
         Assert.True(source.LargestRequestedCount <= 128 * 1024);
@@ -117,10 +116,10 @@ public class HashMetadataPluginTests
     public async Task TruncatedSource_FailsWithoutPublishingDigests()
     {
         var data = Pattern(5000);
-        var source = new TestMediaSource(data, truncate: true);
+        using var source = new TestHashStream(data, truncate: true);
 
         await Assert.ThrowsAsync<HashSourceTruncatedException>(() =>
-            plugin.ExtractAsync(new MediaItem(".bin", null, data.Length), source, null, CancellationToken.None));
+            GatherAsync(source, data.Length, null, CancellationToken.None));
     }
 
     [Fact]
@@ -136,9 +135,9 @@ public class HashMetadataPluginTests
             }
         });
 
+        using var source = new TestHashStream(data);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            plugin.ExtractAsync(new MediaItem(".bin", null, data.Length), new TestMediaSource(data),
-                progress, cancellation.Token));
+            GatherAsync(source, data.Length, progress, cancellation.Token));
     }
 
     [Fact]
@@ -149,14 +148,21 @@ public class HashMetadataPluginTests
         Assert.Equal("The source ended after 10 of 20 bytes while hashing.", exception.Message);
     }
 
-    private async Task<System.Collections.Generic.IReadOnlyList<MediaMetadataValue>> ExtractAsync(byte[] data)
+    private async Task<Dictionary<string, string>> ExtractAsync(byte[] data)
     {
-        var result = await plugin.ExtractAsync(
-            new MediaItem(".bin", "application/octet-stream", data.Length),
-            new TestMediaSource(data),
-            null,
-            CancellationToken.None);
-        return result.Values;
+        using var source = new TestHashStream(data);
+        return await GatherAsync(source, data.Length, null, CancellationToken.None);
+    }
+
+    private async Task<Dictionary<string, string>> GatherAsync(Stream source, long length,
+        IProgress<MediaProgress>? progress, CancellationToken token)
+    {
+        using var input = new MetadataGatheringInput("source.bin", source) { Progress = progress };
+        var properties = new Dictionary<string, object> { ["Length"] = length };
+        var result = await plugin.GatherAsync(MetadataTarget.Text("source.bin"), properties, input, token);
+        Assert.True(result.Succeeded);
+        return properties.Where(property => property.Key != "Length")
+            .ToDictionary(property => property.Key, property => Assert.IsType<string>(property.Value));
     }
 
     private static byte[] Pattern(int length)

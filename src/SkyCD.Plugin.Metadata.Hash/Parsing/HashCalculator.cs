@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -26,7 +27,7 @@ internal sealed class HashCalculator : IDisposable
     private HashCalculator(long length) => ed2k = new Ed2kHasher(length);
 
     public static async Task<HashResult> ComputeAsync(
-        IMediaSource source,
+        Stream source,
         long length,
         IProgress<MediaProgress>? progress,
         CancellationToken cancellationToken)
@@ -44,13 +45,13 @@ internal sealed class HashCalculator : IDisposable
             cancellationToken.ThrowIfCancellationRequested();
 
             var count = (int)Math.Min(buffer.Length, length - offset);
-            var read = await source.ReadAsync(offset, count, cancellationToken).ConfigureAwait(false);
-            if (read.Length != count)
+            var read = await source.ReadAtLeastAsync(buffer.AsMemory(0, count), count, throwOnEndOfStream: false, cancellationToken)
+                .ConfigureAwait(false);
+            if (read != count)
             {
-                throw new HashSourceTruncatedException(read.Length, count);
+                throw new HashSourceTruncatedException(read, count);
             }
 
-            read.Span.CopyTo(buffer);
             calculator.Append(buffer, 0, count);
             offset += count;
 
