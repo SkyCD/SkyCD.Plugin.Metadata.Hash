@@ -1,0 +1,7 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        hash:
+          exceptions:
+            hash_source_truncated_exception: "The file ended before its hash could be calculated."
