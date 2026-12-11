@@ -26,10 +26,10 @@ public static class HashSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["*"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Ed2k),
-        new MediaMetadataField(Tth),
-        new MediaMetadataField(Sha256)
+        Ed2k,
+        Tth,
+        Sha256
     ]);
 }

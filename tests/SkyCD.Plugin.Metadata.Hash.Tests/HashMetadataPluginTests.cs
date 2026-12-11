@@ -24,9 +24,9 @@ public class HashMetadataPluginTests
         Assert.Contains("*", descriptor.Extensions);
         Assert.Contains("*", descriptor.ContentTypes);
         Assert.True(descriptor.IsOptIn);
-        Assert.Equal(HashSchema.MetadataSchemaId, descriptor.Schema.Id);
+        Assert.Equal(HashSchema.MetadataSchemaId, descriptor.SchemaId);
         Assert.Equal([HashSchema.Ed2k, HashSchema.Tth, HashSchema.Sha256],
-            descriptor.Schema.Fields.Select(field => field.Key));
+            descriptor.PropertyKeys);
     }
 
     [Fact]
@@ -160,7 +160,7 @@ public class HashMetadataPluginTests
         using var input = new MetadataGatheringInput("source.bin", source) { Progress = progress };
         var properties = new Dictionary<string, object> { ["Length"] = length };
         var result = await plugin.GatherAsync(MetadataTarget.Text("source.bin"), properties, input, token);
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         return properties.Where(property => property.Key != "Length")
             .ToDictionary(property => property.Key, property => Assert.IsType<string>(property.Value));
     }
