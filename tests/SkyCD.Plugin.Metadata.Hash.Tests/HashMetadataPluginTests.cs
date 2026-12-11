@@ -21,9 +21,9 @@ public class HashMetadataPluginTests
     {
         var descriptor = plugin;
 
-        Assert.Contains("*", descriptor.FileExtensions);
-        Assert.Contains("*", descriptor.FileContentTypes);
-        Assert.True(descriptor.IsFileOptIn);
+        Assert.Contains("*", descriptor.SupportedExtensions);
+        Assert.Contains("*", descriptor.SupportedContentTypes);
+        Assert.True(descriptor.IsOptIn);
         Assert.Equal(HashSchema.MetadataSchemaId, descriptor.OutputSchemaId);
         Assert.Equal([HashSchema.Ed2k, HashSchema.Tth, HashSchema.Sha256],
             descriptor.OutputPropertyKeys);

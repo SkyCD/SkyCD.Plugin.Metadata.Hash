@@ -24,10 +24,10 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => HashSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => HashSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => HashSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => HashSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => true;
+    public IReadOnlyList<string> SupportedExtensions => HashSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => HashSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => true;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
