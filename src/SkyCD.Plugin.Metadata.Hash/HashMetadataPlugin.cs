@@ -10,7 +10,7 @@ namespace SkyCD.Plugin.Metadata.Hash;
 
 public sealed class HashMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => HashSchema.MetadataSchemaId;
     public string DisplayName => "Hash Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -20,10 +20,6 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-    public string OutputSchemaId => HashSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => HashSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => HashSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => HashSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => HashSchema.ContentTypes;
     public int GatheringPriority => 0;

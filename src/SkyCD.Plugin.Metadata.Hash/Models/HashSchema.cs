@@ -10,7 +10,6 @@ namespace SkyCD.Plugin.Metadata.Hash.Models;
 public static class HashSchema
 {
     public const string MetadataSchemaId = "skycd.hash.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     /// <summary>eD2k file hash: lowercase hexadecimal, 32 characters.</summary>
     public const string Ed2k = "ed2k";
@@ -26,9 +25,4 @@ public static class HashSchema
 
     public static readonly IReadOnlyList<string> ContentTypes = ["*"];
 
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Ed2k,
-        Tth,
-        Sha256
-    ];
 }
