@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.Hash.Tests;
 
 public class HashMetadataPluginTests
 {
-    private readonly HashMetadataPlugin plugin = new();
+    private readonly HashMetadataPlugin plugin = new(new RecordingTranslationRegistry());
 
     [Fact]
     public void Descriptor_ClaimsAnySource_ButRemainsOptIn()

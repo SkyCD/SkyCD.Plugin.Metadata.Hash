@@ -1,3 +1,4 @@
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -10,6 +11,13 @@ namespace SkyCD.Plugin.Metadata.Hash;
 
 public sealed class HashMetadataPlugin : IMetadataGatherer
 {
+    public HashMetadataPlugin(ITranslationRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(HashMetadataPlugin).Assembly,
+            "SkyCD.Plugin.Metadata.Hash.Translations."));
+    }
+
     public string SourceId => HashSchema.MetadataSchemaId;
     public string DisplayName => "Hash Metadata";
     public bool IsSupported(MetadataGatheringInput input) =>
