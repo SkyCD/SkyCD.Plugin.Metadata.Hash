@@ -19,14 +19,14 @@ public class HashMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsAnySource_ButRemainsOptIn()
     {
-        var descriptor = plugin.Descriptor;
+        var descriptor = plugin;
 
-        Assert.Contains("*", descriptor.Extensions);
-        Assert.Contains("*", descriptor.ContentTypes);
-        Assert.True(descriptor.IsOptIn);
-        Assert.Equal(HashSchema.MetadataSchemaId, descriptor.SchemaId);
+        Assert.Contains("*", descriptor.FileExtensions);
+        Assert.Contains("*", descriptor.FileContentTypes);
+        Assert.True(descriptor.IsFileOptIn);
+        Assert.Equal(HashSchema.MetadataSchemaId, descriptor.OutputSchemaId);
         Assert.Equal([HashSchema.Ed2k, HashSchema.Tth, HashSchema.Sha256],
-            descriptor.PropertyKeys);
+            descriptor.OutputPropertyKeys);
     }
 
     [Fact]

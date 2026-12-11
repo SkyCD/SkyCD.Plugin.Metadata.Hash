@@ -10,11 +10,9 @@ namespace SkyCD.Plugin.Metadata.Hash;
 
 public sealed class HashMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Hash Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -22,7 +20,14 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
         Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
-    public MediaDescriptor Descriptor => HashSchema.Metadata with { Extensions = HashSchema.Extensions, ContentTypes = HashSchema.ContentTypes, Priority = 0, IsOptIn = true };
+    public string OutputSchemaId => HashSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => HashSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => HashSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => HashSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => HashSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => true;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
