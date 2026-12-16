@@ -48,7 +48,3 @@ The values appear on the file's Properties page (Alt+Enter). Hashing streams the
   - `dotnet build src/SkyCD.Plugin.Metadata.Hash/SkyCD.Plugin.Metadata.Hash.csproj -c Release`
   - `dotnet test tests/SkyCD.Plugin.Metadata.Hash.Tests/SkyCD.Plugin.Metadata.Hash.Tests.csproj -c Release`
 - The tests hash synthetic in-memory byte patterns and never write temporary files. They compare results against published MD4 and SHA-256 vectors and an independent whole-buffer reference implementation of the eD2k and Tiger Tree Hash schemes.
-
-## License
-
-[MIT](LICENSE). Bundled dependencies retain their own licenses.
