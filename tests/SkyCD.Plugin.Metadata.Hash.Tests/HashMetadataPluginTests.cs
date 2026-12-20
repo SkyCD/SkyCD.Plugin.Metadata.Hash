@@ -158,7 +158,7 @@ public class HashMetadataPluginTests
     {
         using var input = new MetadataGatheringInput("source.bin", source) { Progress = progress };
         var properties = new Dictionary<string, object> { ["Length"] = length };
-        var result = await plugin.GatherAsync(MetadataTarget.Text("source.bin"), properties, input, token);
+        var result = await plugin.GatherAsync(input, properties, token);
         Assert.False(result.Skipped);
         return properties.Where(property => property.Key != "Length")
             .ToDictionary(property => property.Key, property => Assert.IsType<string>(property.Value));

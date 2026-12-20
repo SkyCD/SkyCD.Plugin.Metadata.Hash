@@ -24,17 +24,13 @@ public sealed class HashMetadataPlugin : IMetadataGatherer
     public bool IsSupported(MetadataGatheringInput input) =>
         input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     public IReadOnlyList<string> SupportedExtensions => HashSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => HashSchema.ContentTypes;
     public int GatheringPriority => 0;
     public bool IsOptIn => true;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var source = input.Stream;
