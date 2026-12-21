@@ -1,16 +1,15 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.Hash.Models;
 using SkyCD.Plugin.Metadata.Hash.Parsing;
 
 namespace SkyCD.Plugin.Metadata.Hash;
 
-public sealed class HashMetadataPlugin : IMetadataGatherer
+public sealed class HashMetadataPlugin : IMetadataGathererCapability
 {
     public HashMetadataPlugin(ITranslationService registry)
     {
